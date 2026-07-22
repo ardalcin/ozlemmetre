@@ -1,0 +1,232 @@
+/*
+ * Özlem Metre
+ * Dört bölüm: (1) Ses ölçümü  (2) Puanlama  (3) Kayıt  (4) Arayüz
+ */
+
+// ------------------------------------------------------------------
+// Ayarlar
+// ------------------------------------------------------------------
+const OLCUM_SURESI = 3000;      // ms — üfleme dinleme penceresi
+const SES_ESIGI = 0.04;         // bu RMS'in üstü "üflüyor" sayılır
+const TEPE_MAX = 0.35;          // bu RMS tam güç (1.0) kabul edilir
+const STORAGE_KEY = "ozlemMetreSonuclar";
+
+// ------------------------------------------------------------------
+// (4) Arayüz — ekran yönetimi
+// ------------------------------------------------------------------
+const screens = {
+  start: document.getElementById("screen-start"),
+  measuring: document.getElementById("screen-measuring"),
+  name: document.getElementById("screen-name"),
+  result: document.getElementById("screen-result"),
+  error: document.getElementById("screen-error"),
+};
+
+function showScreen(name) {
+  Object.values(screens).forEach((s) => s.classList.remove("is-active"));
+  screens[name].classList.add("is-active");
+}
+
+// ------------------------------------------------------------------
+// Gizli hile — kalbe 3 kez dokun
+// ------------------------------------------------------------------
+let cheatMode = false;
+let heartTaps = [];
+
+document.getElementById("heart").addEventListener("click", () => {
+  const now = performance.now();
+  heartTaps = heartTaps.filter((t) => now - t < 2000); // son 2 sn
+  heartTaps.push(now);
+  if (heartTaps.length >= 3) {
+    cheatMode = true;
+    heartTaps = [];
+    console.log("💯 mod hazır"); // dışarıya görsel belirti yok
+  }
+});
+
+// ------------------------------------------------------------------
+// (1) Ses ölçümü
+// ------------------------------------------------------------------
+// 3 saniye mikrofonu dinler, {peak, activeRatio} döndürür.
+// peak: penceredeki en yüksek RMS.  activeRatio: eşiği aşan çerçeve oranı.
+async function olc() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const source = ctx.createMediaStreamSource(stream);
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 1024;
+  source.connect(analyser);
+
+  const buf = new Float32Array(analyser.fftSize);
+  let peak = 0;
+  let frames = 0;
+  let activeFrames = 0;
+
+  const gaugeFill = document.getElementById("gauge-fill");
+
+  return new Promise((resolve) => {
+    const t0 = performance.now();
+
+    function tick() {
+      analyser.getFloatTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const rms = Math.sqrt(sum / buf.length);
+
+      peak = Math.max(peak, rms);
+      frames++;
+      if (rms > SES_ESIGI) activeFrames++;
+
+      // canlı gösterge
+      const pct = Math.min(100, (rms / TEPE_MAX) * 100);
+      gaugeFill.style.height = pct + "%";
+
+      const elapsed = performance.now() - t0;
+      document.getElementById("countdown").textContent =
+        Math.ceil((OLCUM_SURESI - elapsed) / 1000);
+
+      if (elapsed < OLCUM_SURESI) {
+        requestAnimationFrame(tick);
+      } else {
+        stream.getTracks().forEach((tr) => tr.stop());
+        ctx.close();
+        resolve({ peak, activeRatio: frames ? activeFrames / frames : 0 });
+      }
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+// ------------------------------------------------------------------
+// (2) Puanlama
+// ------------------------------------------------------------------
+function puanHesapla({ peak, activeRatio }) {
+  if (cheatMode) {
+    cheatMode = false;
+    return 100; // hep 100 — 100 sadece buradan çıkar
+  }
+
+  // hiç üflenmedi
+  if (peak < SES_ESIGI) return 0;
+
+  const strengthNorm = Math.min(1, peak / TEPE_MAX);
+  const base = (0.6 * strengthNorm + 0.4 * activeRatio) * 100;
+  const rastgele = (Math.random() * 2 - 1) * 15; // -15..+15
+  const puan = Math.round(base + rastgele);
+  return Math.max(1, Math.min(99, puan)); // normal ölçüm en fazla 99
+}
+
+function mesajSec(puan) {
+  if (puan === 100) return "SINIRSIZ ÖZLEM ❤️‍🔥 Ölçü aleti bozuldu!";
+  if (puan >= 80) return "Çoook özlemişsin 🥺";
+  if (puan >= 60) return "Bayağı özlemişsin 💛";
+  if (puan >= 40) return "Fena özlememişsin, idare eder 😌";
+  if (puan >= 20) return "Az buçuk özlemişsin 🙃";
+  if (puan >= 1) return "Özlemek de neymiş 🙄 Neredeyse hiç!";
+  return "Hiç üflemedin galiba? 😅";
+}
+
+// ------------------------------------------------------------------
+// (3) Kayıt — localStorage
+// ------------------------------------------------------------------
+function kayitlariOku() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function kayitEkle(isim, puan) {
+  const kayitlar = kayitlariOku();
+  kayitlar.unshift({ isim, puan, tarih: new Date().toISOString() });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(kayitlar));
+  gecmisiCiz();
+}
+
+function gecmisiCiz() {
+  const kayitlar = kayitlariOku();
+  const list = document.getElementById("history-list");
+  const empty = document.getElementById("history-empty");
+  list.innerHTML = "";
+  empty.style.display = kayitlar.length ? "none" : "block";
+
+  kayitlar.slice(0, 20).forEach((k) => {
+    const li = document.createElement("li");
+    const tarih = new Date(k.tarih).toLocaleDateString("tr-TR", {
+      day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
+    });
+    li.innerHTML =
+      `<span class="name">${escapeHtml(k.isim)}</span>` +
+      `<span class="score">${k.puan} <small style="color:var(--muted);font-weight:400">· ${tarih}</small></span>`;
+    list.appendChild(li);
+  });
+}
+
+function escapeHtml(s) {
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// Temizle
+document.getElementById("btn-clear").addEventListener("click", () => {
+  if (confirm("Tüm geçmiş silinsin mi?")) {
+    localStorage.removeItem(STORAGE_KEY);
+    gecmisiCiz();
+  }
+});
+
+// ------------------------------------------------------------------
+// Akış bağlama
+// ------------------------------------------------------------------
+let sonPuan = 0;
+
+async function baslat() {
+  showScreen("measuring");
+  document.getElementById("gauge-fill").style.height = "0%";
+  document.getElementById("countdown").textContent = "3";
+  document.getElementById("measuring-text").textContent = "Üfleee! 💨";
+
+  try {
+    const olcum = await olc();
+    sonPuan = puanHesapla(olcum);
+    document.getElementById("input-name").value = "";
+    showScreen("name");
+    document.getElementById("input-name").focus();
+  } catch (err) {
+    document.getElementById("error-text").textContent =
+      "Mikrofona ulaşamadım. İzin verdiğinden ve sayfanın https/localhost'ta açıldığından emin ol.";
+    showScreen("error");
+  }
+}
+
+function sonucuGoster() {
+  const isim = document.getElementById("input-name").value.trim() || "İsimsiz";
+  kayitEkle(isim, sonPuan);
+
+  document.getElementById("result-name").textContent = isim;
+  document.getElementById("result-message").textContent = mesajSec(sonPuan);
+  showScreen("result");
+
+  // puan sayaç animasyonu
+  const el = document.getElementById("result-score");
+  let cur = 0;
+  const step = Math.max(1, Math.round(sonPuan / 30));
+  const timer = setInterval(() => {
+    cur = Math.min(sonPuan, cur + step);
+    el.textContent = cur;
+    if (cur >= sonPuan) clearInterval(timer);
+  }, 30);
+}
+
+document.getElementById("btn-start").addEventListener("click", baslat);
+document.getElementById("btn-retry").addEventListener("click", baslat);
+document.getElementById("btn-again").addEventListener("click", () => showScreen("start"));
+document.getElementById("btn-name").addEventListener("click", sonucuGoster);
+document.getElementById("input-name").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") sonucuGoster();
+});
+
+// başlangıç
+gecmisiCiz();

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ff5a7e" />
+  <title>Özlem Metre</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+
+    <!-- AÇILIŞ -->
+    <section id="screen-start" class="screen is-active">
+      <h1 class="title">Özlem<span>Metre</span></h1>
+      <p class="subtitle">Ne kadar özlemişsin bir üfle de görelim 😌</p>
+
+      <button id="heart" class="heart" aria-label="kalp" type="button">❤️</button>
+
+      <button id="btn-start" class="btn btn-primary" type="button">Üfle ve Ölç</button>
+      <p class="hint">Butona bas, mikrofona güzelce üfle.</p>
+    </section>
+
+    <!-- ÖLÇÜM -->
+    <section id="screen-measuring" class="screen">
+      <div class="gauge">
+        <div id="gauge-fill" class="gauge-fill"></div>
+        <div id="countdown" class="countdown">3</div>
+      </div>
+      <p id="measuring-text" class="measuring-text">Hazır ol...</p>
+    </section>
+
+    <!-- İSİM -->
+    <section id="screen-name" class="screen">
+      <h2 class="q">Kim üfledi?</h2>
+      <input id="input-name" class="input" type="text" placeholder="İsim yaz..." maxlength="24" autocomplete="off" />
+      <button id="btn-name" class="btn btn-primary" type="button">Göster</button>
+    </section>
+
+    <!-- SONUÇ -->
+    <section id="screen-result" class="screen">
+      <p id="result-name" class="result-name"></p>
+      <div id="result-score" class="result-score">0</div>
+      <p class="result-unit">/ 100 özlem</p>
+      <p id="result-message" class="result-message"></p>
+      <button id="btn-again" class="btn btn-primary" type="button">Tekrar Üfle</button>
+    </section>
+
+    <!-- HATA -->
+    <section id="screen-error" class="screen">
+      <p class="error-emoji">🎤🚫</p>
+      <p id="error-text" class="error-text">Mikrofona ulaşamadım.</p>
+      <button id="btn-retry" class="btn btn-primary" type="button">Tekrar Dene</button>
+    </section>
+
+    <!-- GEÇMİŞ -->
+    <section class="history">
+      <div class="history-head">
+        <h3>Geçmiş</h3>
+        <div class="history-actions">
+          <button id="btn-clear" class="btn-mini btn-mini-danger" type="button">Temizle</button>
+        </div>
+      </div>
+      <ul id="history-list" class="history-list"></ul>
+      <p id="history-empty" class="history-empty">Henüz kimse üflemedi.</p>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
