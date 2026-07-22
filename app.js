@@ -10,7 +10,11 @@ const OLCUM_SURESI = 3000;      // ms — üfleme dinleme penceresi
 const SES_ESIGI = 0.02;         // bu RMS'in üstü "üflüyor" sayılır
 const TEPE_MAX = 0.20;          // bu RMS tam güç (1.0) kabul edilir
 const ATTACK = 0.30;            // gösterge yumuşatma (0-1, büyük = daha hızlı tepki)
-const STORAGE_KEY = "ozlemMetreSonuclar";
+// Ortak bulut depo (jsonblob) — herkesin üflemesi burada toplanır
+const STORE_URL =
+  "https://jsonblob.com/api/jsonBlob/019f89ff-e676-739c-a2b6-6b9361b52fe4";
+const YENILEME_MS = 10000;      // ortak listeyi kaç ms'de bir tazele
+const MAX_KAYIT = 200;          // depoda tutulacak en fazla kayıt
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -140,31 +144,54 @@ function mesajSec(puan) {
 }
 
 // ------------------------------------------------------------------
-// (3) Kayıt — localStorage
+// (3) Kayıt — ortak bulut depo (jsonblob)
 // ------------------------------------------------------------------
-function kayitlariOku() {
+async function uzaktanOku() {
+  const res = await fetch(STORE_URL, {
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error("okuma hatası");
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
+}
+
+async function uzaktanYaz(kayitlar) {
+  const res = await fetch(STORE_URL, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(kayitlar),
+  });
+  if (!res.ok) throw new Error("yazma hatası");
+}
+
+// Yeni kaydı ekler: önce güncel listeyi çek, başa ekle, geri yaz.
+async function kayitEkle(isim, puan) {
+  let kayitlar = [];
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-  } catch {
-    return [];
-  }
-}
+    kayitlar = await uzaktanOku();
+  } catch { /* depoya ulaşılamadı, boş listeyle devam */ }
 
-function kayitEkle(isim, puan) {
-  const kayitlar = kayitlariOku();
   kayitlar.unshift({ isim, puan, tarih: new Date().toISOString() });
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(kayitlar));
-  gecmisiCiz();
+  kayitlar = kayitlar.slice(0, MAX_KAYIT);
+  await uzaktanYaz(kayitlar); // hata olursa yukarı fırlar
+  ciz(kayitlar);
 }
 
-function gecmisiCiz() {
-  const kayitlar = kayitlariOku();
+// Ortak listeyi depodan çekip ekrana çizer (sessizce, hata olursa dokunmaz).
+async function gecmisiYenile() {
+  try {
+    ciz(await uzaktanOku());
+  } catch { /* geçici bağlantı sorunu — mevcut liste kalsın */ }
+}
+
+function ciz(kayitlar) {
   const list = document.getElementById("history-list");
   const empty = document.getElementById("history-empty");
   list.innerHTML = "";
   empty.style.display = kayitlar.length ? "none" : "block";
 
-  kayitlar.slice(0, 20).forEach((k) => {
+  kayitlar.slice(0, 30).forEach((k) => {
     const li = document.createElement("li");
     const tarih = new Date(k.tarih).toLocaleDateString("tr-TR", {
       day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
@@ -182,11 +209,15 @@ function escapeHtml(s) {
   return d.innerHTML;
 }
 
-// Temizle
-document.getElementById("btn-clear").addEventListener("click", () => {
-  if (confirm("Tüm geçmiş silinsin mi?")) {
-    localStorage.removeItem(STORAGE_KEY);
-    gecmisiCiz();
+// Temizle — DİKKAT: ortak liste herkeste silinir
+document.getElementById("btn-clear").addEventListener("click", async () => {
+  if (confirm("Ortak liste HERKESTE silinecek. Emin misin?")) {
+    try {
+      await uzaktanYaz([]);
+      ciz([]);
+    } catch {
+      alert("Silinemedi, bağlantıyı kontrol et.");
+    }
   }
 });
 
@@ -218,11 +249,16 @@ async function baslat() {
 
 function sonucuGoster() {
   const isim = document.getElementById("input-name").value.trim() || "İsimsiz";
-  kayitEkle(isim, sonPuan);
 
   document.getElementById("result-name").textContent = isim;
   document.getElementById("result-message").textContent = mesajSec(sonPuan);
   showScreen("result");
+
+  // ortak depoya arka planda kaydet (sonucu bekletmeden)
+  kayitEkle(isim, sonPuan).catch(() => {
+    document.getElementById("result-name").textContent =
+      isim + " (kaydedilemedi, bağlantı yok)";
+  });
 
   // puan sayaç animasyonu
   const el = document.getElementById("result-score");
@@ -237,11 +273,15 @@ function sonucuGoster() {
 
 document.getElementById("btn-start").addEventListener("click", baslat);
 document.getElementById("btn-retry").addEventListener("click", baslat);
-document.getElementById("btn-again").addEventListener("click", () => showScreen("start"));
+document.getElementById("btn-again").addEventListener("click", () => {
+  showScreen("start");
+  gecmisiYenile();
+});
 document.getElementById("btn-name").addEventListener("click", sonucuGoster);
 document.getElementById("input-name").addEventListener("keydown", (e) => {
   if (e.key === "Enter") sonucuGoster();
 });
 
-// başlangıç
-gecmisiCiz();
+// başlangıç: ortak listeyi çek + periyodik tazele (başkasının üflemesi belirsin)
+gecmisiYenile();
+setInterval(gecmisiYenile, YENILEME_MS);

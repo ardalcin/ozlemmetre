@@ -40,7 +40,9 @@ koyabiliriz.)
 Küçük bir sürprizi var — keşfetmesi sana kalmış. 😏
 
 ## Veri
-Sonuçlar tarayıcının `localStorage`'ında JSON olarak saklanır (o cihaza özel).
+Sonuçlar **ortak bir bulut deposunda** (jsonblob) JSON olarak tutulur; kim
+nereden üflerse üflesin herkesin listesinde görünür ve liste ~10 saniyede bir
+otomatik tazelenir. (Not: depo ~24 saat hiç işlem görmezse silinebilir.)
 
 ## Dosyalar
 - `index.html` — ekran iskeleti
