@@ -7,9 +7,12 @@
 // Ayarlar
 // ------------------------------------------------------------------
 const OLCUM_SURESI = 3000;      // ms — üfleme dinleme penceresi
-const SES_ESIGI = 0.04;         // bu RMS'in üstü "üflüyor" sayılır
-const TEPE_MAX = 0.35;          // bu RMS tam güç (1.0) kabul edilir
+const SES_ESIGI = 0.02;         // bu RMS'in üstü "üflüyor" sayılır
+const TEPE_MAX = 0.20;          // bu RMS tam güç (1.0) kabul edilir
+const ATTACK = 0.30;            // gösterge yumuşatma (0-1, büyük = daha hızlı tepki)
 const STORAGE_KEY = "ozlemMetreSonuclar";
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ------------------------------------------------------------------
 // (4) Arayüz — ekran yönetimi
@@ -55,14 +58,20 @@ async function olc() {
   const source = ctx.createMediaStreamSource(stream);
   const analyser = ctx.createAnalyser();
   analyser.fftSize = 1024;
+  analyser.smoothingTimeConstant = 0.85;
   source.connect(analyser);
 
   const buf = new Float32Array(analyser.fftSize);
-  let peak = 0;
+  let peak = 0;          // ham tepe RMS (puanlama için)
   let frames = 0;
   let activeFrames = 0;
 
+  let live = 0;          // yumuşatılmış anlık seviye (0-1)
+  let hold = 0;          // tepe-tut: sadece yukarı gider (0-1)
+
   const gaugeFill = document.getElementById("gauge-fill");
+  const countdown = document.getElementById("countdown");
+  const mtext = document.getElementById("measuring-text");
 
   return new Promise((resolve) => {
     const t0 = performance.now();
@@ -77,15 +86,19 @@ async function olc() {
       frames++;
       if (rms > SES_ESIGI) activeFrames++;
 
-      // canlı gösterge
-      const pct = Math.min(100, (rms / TEPE_MAX) * 100);
+      // seviye 0-1: yumuşat, sonra tepeyi tut (tırmanıp yukarıda kalır)
+      const level = Math.min(1, rms / TEPE_MAX);
+      live += (level - live) * ATTACK;
+      hold = Math.max(hold, live);
+
+      const pct = Math.round(hold * 100);
       gaugeFill.style.height = pct + "%";
+      countdown.textContent = pct;   // ortadaki sayı = dolum yüzdesi
 
-      const elapsed = performance.now() - t0;
-      document.getElementById("countdown").textContent =
-        Math.ceil((OLCUM_SURESI - elapsed) / 1000);
+      const kalan = Math.ceil((OLCUM_SURESI - (performance.now() - t0)) / 1000);
+      mtext.textContent = `ÜFLEEE 💨  ·  ${Math.max(0, kalan)} sn`;
 
-      if (elapsed < OLCUM_SURESI) {
+      if (performance.now() - t0 < OLCUM_SURESI) {
         requestAnimationFrame(tick);
       } else {
         stream.getTracks().forEach((tr) => tr.stop());
@@ -185,10 +198,12 @@ let sonPuan = 0;
 async function baslat() {
   showScreen("measuring");
   document.getElementById("gauge-fill").style.height = "0%";
-  document.getElementById("countdown").textContent = "3";
-  document.getElementById("measuring-text").textContent = "Üfleee! 💨";
+  document.getElementById("countdown").textContent = "0";
+  document.getElementById("measuring-text").textContent = "Hazır ol...";
 
   try {
+    // mikrofon iznini önce al (ilk turda buradan sorar)
+    await sleep(700);
     const olcum = await olc();
     sonPuan = puanHesapla(olcum);
     document.getElementById("input-name").value = "";
