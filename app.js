@@ -193,14 +193,20 @@ function ciz(kayitlar) {
 
   kayitlar.slice(0, 30).forEach((k) => {
     const li = document.createElement("li");
-    const tarih = new Date(k.tarih).toLocaleDateString("tr-TR", {
-      day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
-    });
+    const tarih = tarihBicimle(k.tarih);
     li.innerHTML =
       `<span class="name">${escapeHtml(k.isim)}</span>` +
       `<span class="score">${k.puan} <small style="color:var(--muted);font-weight:400">· ${tarih}</small></span>`;
     list.appendChild(li);
   });
+}
+
+// Tarihi her tarayıcıda kesin "GG.AA SS:dd" (örn. 22.07 16:20) olarak yazar
+function tarihBicimle(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
 function escapeHtml(s) {
