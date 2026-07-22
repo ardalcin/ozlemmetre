@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>neubau kompass Newsletter</title>
+<style>
+  body {
+    margin: 0;
+    padding: 30px 0;
+    background: #eeeeee;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #2b2b2b;
+  }
+  .email {
+    max-width: 600px;
+    margin: 0 auto;
+    background: #ffffff;
+    box-shadow: 0 0 12px rgba(0,0,0,0.08);
+  }
+  .header {
+    text-align: center;
+    padding: 30px 20px 20px;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #e8382a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .logo-icon svg { width: 22px; height: 22px; }
+  .logo-text {
+    text-align: left;
+    line-height: 1.1;
+  }
+  .logo-text .name {
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+  }
+  .logo-text .tagline {
+    font-size: 10px;
+    color: #777;
+    letter-spacing: 0.5px;
+  }
+  .divider {
+    border: none;
+    border-top: 1px solid #e0e0e0;
+    margin: 0 20px;
+  }
+  .content {
+    padding: 20px 25px;
+  }
+  .date {
+    text-align: right;
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 15px;
+  }
+  .greeting p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 8px 0;
+  }
+  .section-label {
+    color: #e8382a;
+    font-weight: bold;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin: 30px 0 5px;
+  }
+  h2.title {
+    font-size: 22px;
+    margin: 0 0 15px;
+    color: #1a1a1a;
+  }
+  .hero-img {
+    width: 100%;
+    height: 220px;
+    border-radius: 4px;
+    object-fit: cover;
+    background: linear-gradient(135deg,#cfd9df,#e2ebf0);
+  }
+  .thumb-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .thumb-row .thumb {
+    flex: 1;
+    height: 110px;
+    border-radius: 4px;
+    background: linear-gradient(135deg,#d8e2dc,#ece0d1);
+  }
+  .body-text p {
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #333;
+    margin: 14px 0;
+  }
+  .property-spec {
+    margin: 16px 0;
+  }
+  .property-spec .label {
+    font-weight: bold;
+    text-decoration: underline;
+    font-size: 13.5px;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .property-spec .detail {
+    font-size: 13.5px;
+    color: #333;
+  }
+  ul.checklist {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+  }
+  ul.checklist li {
+    display: flex;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin: 12px 0;
+    color: #333;
+  }
+  ul.checklist li .check {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #e8382a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  ul.checklist li .check svg {
+    width: 11px;
+    height: 11px;
+  }
+  .cta-button {
+    display: inline-block;
+    background: #e8382a;
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 12px 22px;
+    border-radius: 22px;
+    margin-top: 10px;
+  }
+  .second-listing {
+    display: flex;
+    gap: 15px;
+    margin-top: 15px;
+    align-items: flex-start;
+  }
+  .second-listing .thumb-col {
+    width: 130px;
+    flex-shrink: 0;
+  }
+  .second-listing .thumb-col .thumb {
+    width: 100%;
+    height: 130px;
+    border-radius: 4px;
+    background: linear-gradient(135deg,#e0e0e0,#c9c9c9);
+    margin-bottom: 10px;
+  }
+  .second-listing p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #333;
+    margin: 0 0 12px;
+  }
+  h3.sub-title {
+    font-size: 17px;
+    margin: 40px 0 15px;
+    color: #1a1a1a;
+  }
+  .city-links {
+    display: flex;
+    gap: 34px;
+    padding: 22px 25px 8px;
+  }
+  .city-links .city-col {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    width: 110px;
+  }
+  .city-links a {
+    color: #1a1a1a;
+    text-decoration: underline;
+    text-decoration-color: #1a1a1a;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .footer-note {
+    font-size: 13px;
+    color: #333;
+    padding: 22px 25px 0;
+    line-height: 1.75;
+  }
+  .footer-links {
+    font-size: 12.5px;
+    color: #333;
+    padding: 20px 25px 0;
+    line-height: 2.1;
+    letter-spacing: 0.2px;
+  }
+  .footer-bottom {
+    position: relative;
+    overflow: hidden;
+    padding: 20px 25px;
+    min-height: 230px;
+  }
+  .social-icons {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 2;
+  }
+  .social-icons .icon {
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .social-icons .icon svg {
+    width: 24px;
+    height: 24px;
+    fill: #1a1a1a;
+  }
+  .company-info {
+    font-size: 10.5px;
+    color: #888;
+    line-height: 1.6;
+    max-width: 240px;
+    position: absolute;
+    left: 25px;
+    bottom: 22px;
+    z-index: 2;
+  }
+  .red-wave {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 300px;
+    height: 200px;
+    background: #e8382a;
+    border-top-left-radius: 100% 100%;
+  }
+  .wave-logo {
+    position: absolute;
+    right: 55px;
+    bottom: 80px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    z-index: 2;
+  }
+  .wave-logo .icon-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wave-logo .icon-circle svg { width: 18px; height: 18px; }
+  .wave-logo .wave-text {
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1.15;
+  }
+</style>
+</head>
+<body>
+<div class="email">
+
+  <div class="header">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
+      <tr>
+        <td style="padding-right:10px;" valign="middle">
+          <img src="https://ardalcin.github.io/ozlemmetre/mail-assets/header-logo-icon.png" width="42" height="42" alt="neubau kompass" style="display:block;border:0;">
+        </td>
+        <td valign="middle" style="text-align:left;font-family:Arial,Helvetica,sans-serif;">
+          <div style="font-size:22px;font-weight:bold;letter-spacing:0.5px;line-height:1.1;color:#2b2b2b;">neubau<br>kompass</div>
+          <div style="font-size:10px;color:#777;letter-spacing:0.5px;">DIE NUMMER 1 FÜR NEUBAU-IMMOBILIEN</div>
+        </td>
+      </tr>
+    </table>
+  </div>
+  <hr class="divider">
+
+  <div class="content">
+    <div class="date">16. Juli 2026</div>
+    <div class="greeting">
+      <p>Liebe/r Andy Laufer,</p>
+      <p>willkommen beim aktuellen Immobilien-Newsletter der neubau kompass AG für den <strong>Großraum Berlin</strong>.</p>
+      <p>Herzliche Grüße<br>Ihr neubau kompass Team</p>
+    </div>
+
+    <div class="section-label">TOP-IMMOBILIEN</div>
+    <h2 class="title">Quartier HUGOS</h2>
+
+    <div class="hero-img"></div>
+    <div class="thumb-row">
+      <div class="thumb"></div>
+      <div class="thumb"></div>
+    </div>
+
+    <div class="body-text">
+      <p>In einem der attraktivsten Berliner Bezirke entsteht das familienfreundliche Quartier HUGOS …</p>
+
+      <div class="property-spec">
+        <span class="label">HELLE TERRASSENWOHNUNG INKL. GARTEN</span>
+        <span class="detail">Größe: 2 Zimmer, Etage: EG, Wohnfl.: 71,60 m², Preis: 419.900 €</span>
+      </div>
+
+      <div class="property-spec">
+        <span class="label">GARTENWOHNUNG MIT AKTIONSRABATT</span>
+        <span class="detail">Tiefgaragenstellplatz* geschenkt, Größe: 3,5 Zimmer, Preis: 649.900 €</span>
+      </div>
+
+      <div class="property-spec">
+        <span class="label">FAMILIENFREUNDLICHES REIHENMITTELHAUS AUF 4 ETAGEN</span>
+        <span class="detail">Größe: 7 Zimmer, Wohnfl.: 171,47 m², Grundstücksfl.: 148 m²</span>
+      </div>
+    </div>
+
+    <ul class="checklist">
+      <li><span class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <strong>Modernes Neubauquartier in idealer Lage:</strong> Supermarkt, Café und Kita vor Ort</li>
+      <li><span class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Viele Grünflächen und Themenspielplätze | E-Ladestationen &amp; ökologische Regenwasseraufbereitung</li>
+      <li><span class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <strong>Persönliche Beratung ohne Anmeldung:</strong> Sonntags, 11–14 Uhr, Infobüro An der alten Gärtnerei</li>
+      <li><span class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Über 90% im Quartier HUGOS sind verkauft</li>
+      <li><span class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> *Gültig bei Abschluss eines notariell beurkundeten Kaufvertrages im Aktionszeitraum</li>
+    </ul>
+
+    <a href="#" class="cta-button">Jetzt Exposé anfordern</a>
+
+    <h3 class="sub-title">Sophia im Lettekiez: Erstbezug 2026 – verfügbare 2-4 Zimmer beim Open House entdecken</h3>
+
+    <div class="second-listing">
+      <div class="thumb-col">
+        <div class="thumb"></div>
+        <a href="#" class="cta-button" style="display:block; text-align:center; padding:10px 0;">Exposé anfordern</a>
+      </div>
+      <p>Berlin hat noch unentdeckte Kieze und Neubauprojekte wie Sophia … Best Place lädt Sie zum Open House Event ein: Samstag, 25.7., 11–13 Uhr.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="padding:22px 25px 8px;font-family:Arial,Helvetica,sans-serif;">
+    <tr>
+      <td valign="top" width="25%" style="font-size:14px;line-height:2.0;">
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Augsburg</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Berlin</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Brandenburg</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Bremen</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Dresden</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Düsseldorf</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Frankfurt</a>
+      </td>
+      <td valign="top" width="25%" style="font-size:14px;line-height:2.0;">
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Freiburg</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Hamburg</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Hannover</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Heilbronn</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Ingolstadt</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Kassel</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Köln</a>
+      </td>
+      <td valign="top" width="25%" style="font-size:14px;line-height:2.0;">
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Leipzig</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">München</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Mecklenburg-Vorpommern</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Nürnberg</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Potsdam</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Regensburg</a>
+      </td>
+      <td valign="top" width="25%" style="font-size:14px;line-height:2.0;">
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Rhein-Neckar</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Ruhrgebiet</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Sachsen-Anhalt</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Schleswig-Holstein</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Stuttgart</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Thüringen</a><br>
+        <a href="#" style="color:#1a1a1a;text-decoration:underline;">Würzburg</a>
+      </td>
+    </tr>
+  </table>
+
+  <div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#333;padding:22px 25px 0;line-height:1.75;">
+    Sie erhalten diese E-Mail als Nutzer von neubau kompass.<br>
+    Hier können Sie Ihre Einstellungen bearbeiten und zum Beispiel weitere Regionen abonnieren:
+  </div>
+
+  <div style="font-family:Arial,Helvetica,sans-serif;font-size:12.5px;color:#333;padding:20px 25px 0;line-height:2.1;letter-spacing:0.2px;">
+    PERSÖNLICHE DATEN<br>
+    NEWSLETTER ABBESTELLEN<br>
+    DATENSCHUTZERKLÄRUNG
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;">
+    <tr>
+      <td valign="top" style="padding:20px 25px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td style="padding-right:14px;"><a href="#"><img src="https://ardalcin.github.io/ozlemmetre/mail-assets/social-facebook.png" width="24" height="24" alt="Facebook" style="display:block;border:0;"></a></td>
+            <td style="padding-right:14px;"><a href="#"><img src="https://ardalcin.github.io/ozlemmetre/mail-assets/social-instagram.png" width="24" height="24" alt="Instagram" style="display:block;border:0;"></a></td>
+            <td style="padding-right:14px;"><a href="#"><img src="https://ardalcin.github.io/ozlemmetre/mail-assets/social-linkedin.png" width="24" height="24" alt="LinkedIn" style="display:block;border:0;"></a></td>
+            <td><a href="#"><img src="https://ardalcin.github.io/ozlemmetre/mail-assets/social-pinterest.png" width="24" height="24" alt="Pinterest" style="display:block;border:0;"></a></td>
+          </tr>
+        </table>
+        <div style="height:55px;line-height:55px;font-size:0;">&nbsp;</div>
+        <div style="font-size:10.5px;color:#888;line-height:1.6;max-width:240px;">
+          neubau kompass AG | Invalidenstraße 65, 10557 Berlin | HRB 174791 / AG München | https://www.neubaukompass.de/<br>
+          Vorstand: David Krause<br>
+          Aufsichtsratsvorsitzende: Dr. Gesa Crockford
+        </div>
+      </td>
+      <td valign="bottom" align="right" width="300" style="font-size:0;line-height:0;">
+        <img src="https://ardalcin.github.io/ozlemmetre/mail-assets/footer-logo.png" width="300" height="200" alt="neubau kompass" style="display:block;border:0;">
+      </td>
+    </tr>
+  </table>
+
+</div>
+</body>
+</html>
